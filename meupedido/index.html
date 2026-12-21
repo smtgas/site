@@ -20,11 +20,12 @@
   .vidro{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
     border:1px solid rgba(255,255,255,.65);border-radius:28px;box-shadow:0 10px 40px rgba(3,15,40,.28),inset 0 1px 0 rgba(255,255,255,.8)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.vidro{background:rgba(255,255,255,.93)}}
-  .hero{padding:10px 14px 14px;text-align:center;color:#0b224c;background:rgba(255,255,255,.88)}
-  .topo{display:flex;justify-content:center}
-  .logo{width:min(170px,55%);height:auto;filter:drop-shadow(0 6px 12px rgba(11,34,76,.22))}
-  .selo{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:99px;color:#fff;background:linear-gradient(135deg,#25a282,#1e6fd9);margin-top:2px}
-  h1{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:8px 0 4px;font-weight:800}
+  .intro{text-align:center;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid rgba(11,34,76,.12)}
+  .topo{display:flex;justify-content:center;position:relative}
+  /* claridade no alto da pagina para o nome azul da logo aparecer */
+  body::before{content:"";position:absolute;top:0;left:0;right:0;height:330px;pointer-events:none;background:linear-gradient(180deg,#eaf6ff 0%,#d3ebff 45%,rgba(160,208,250,.75) 65%,rgba(120,180,240,0) 100%)}
+  .logo{width:min(220px,62%);height:auto;filter:drop-shadow(0 6px 12px rgba(11,34,76,.22))}
+  h1{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;font-weight:800}
   p.sub{margin:0;font-size:16px;line-height:1.5;color:#1f3157}
   .sec{margin-top:14px;padding:18px 16px}
   h2{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.25;margin:0 0 14px;font-weight:800}
@@ -75,14 +76,13 @@
  <i style="left:92%;width:40px;height:40px;animation-duration:23s;animation-delay:-12s"></i>
 </div>
 <div class="box">
- <div class="vidro hero">
-  <div class="topo"><img class="logo" alt="São Miguel Gás" width="480" height="320" src="logo.webp"></div>
-  <span class="selo">Entrega rápida</span>
-  <h1>Peça sua água</h1>
-  <p class="sub">Escolha, preencha e toque em <b>Enviar pedido</b>.</p>
- </div>
+ <div class="topo"><img class="logo" alt="São Miguel Gás" width="480" height="320" src="logo.webp"></div>
  <form id="f" novalidate>
   <div class="vidro sec">
+   <div class="intro">
+    <h1>Peça sua água</h1>
+    <p class="sub">Escolha, preencha e toque em <b>Enviar pedido</b>.</p>
+   </div>
    <h2><span class="n">1</span>Quantos galões?</h2>
    <div class="prod">
     <div class="ico"><svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><rect x="10" y="1" width="10" height="5" rx="2" fill="#1e6fd9"/><path d="M8 8h14a6 6 0 0 1 6 6v16a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V14a6 6 0 0 1 6-6z" fill="#fff" fill-opacity=".85" stroke="#1e6fd9" stroke-width="2"/><path d="M3 20c4-2 8 2 12 0s8-2 12 0v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#3aa0ff" fill-opacity=".75"/></svg></div>

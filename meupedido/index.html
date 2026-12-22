@@ -96,7 +96,7 @@
    <h2><span class="n">2</span>Entrega</h2>
    <div class="ops" id="op-entrega">
     <label class="on"><input type="radio" name="entrega" value="entrega" checked>Entregar em casa</label>
-    <label><input type="radio" name="entrega" value="balcao">Buscar na loja</label>
+    <label><input type="radio" name="entrega" value="balcao">Retirada</label>
    </div>
   </div>
 
@@ -181,7 +181,7 @@ $('f').addEventListener('submit',function(e){
   try{localStorage.setItem('smg-pedido',JSON.stringify(sv))}catch(e){}
   var itens=[];
   if(q.agua)itens.push(q.agua+'x Agua mineral 20 L ('+brl(q.agua*PRECO[sel('entrega')])+')');
-  var ent={entrega:'Entregar em casa',balcao:'Vou buscar na loja'}[sel('entrega')];
+  var ent={entrega:'Entregar em casa',balcao:'Retirada'}[sel('entrega')];
   var pag=sel('pag');if(pag==='Dinheiro'&&g('troco'))pag+=' (troco para R$ '+g('troco')+')';
   var t='*PEDIDO DE AGUA Sao Miguel Gas*\n\n'+itens.join('\n')+'\n*Total:* '+brl(q.agua*PRECO[sel('entrega')])+
     '\n\n*Nome:* '+g('nome')+'\n*Entrega:* '+ent+

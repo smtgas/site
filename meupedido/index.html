@@ -64,6 +64,18 @@
   .salvo{font-size:15px;line-height:1.5;color:#fff;text-align:center;margin:16px 8px 0}
   .rod{color:rgba(255,255,255,.9);text-align:center;font-size:15px;line-height:1.6;margin-top:10px}
   #erroProd{color:#d0201a;font-size:15px;font-weight:600;margin-top:8px;display:none}
+  /* aviso do sorteio */
+  .pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,16,40,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .pop[hidden]{display:none}
+  .pop .cx{position:relative;width:100%;max-width:380px;max-height:100%;overflow:auto;padding:26px 20px 20px;text-align:center;background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .pop .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(11,34,76,.08);color:#0b224c;font-size:24px;line-height:1;cursor:pointer;font-family:inherit}
+  .pop .mig{display:block;width:170px;height:auto;margin:0 auto 12px}
+  .pop h2{display:block;font-size:26px;line-height:1.2;margin:0 0 8px}
+  .pop p{margin:0 0 14px;font-size:18px;line-height:1.45;color:#1f3157}
+  .pop .num{padding:14px;border-radius:18px;background:#e9f7f3;font-size:18px;line-height:1.4;font-weight:700;color:#0b224c;margin:0 0 14px}
+  .pop .peq{font-size:16px;color:#3d4b66}
+  .pop .env{width:100%}
+  @media (max-height:700px){.pop{padding:10px 16px}.pop .cx{padding:14px 16px}.pop .mig{width:104px;margin-bottom:6px}.pop h2{font-size:23px;margin-bottom:4px}.pop p,.pop .num{font-size:16px;margin-bottom:9px}.pop .num{padding:10px}.pop .peq{font-size:15px}.pop .env{padding:14px 10px}}
 </style>
 </head>
 <body>
@@ -143,6 +155,18 @@
   </div></div>
  </form>
 </div>
+<div class="pop" id="sorteio" role="dialog" aria-modal="true" aria-labelledby="sorteio-t" hidden>
+ <div class="cx">
+  <button type="button" class="x" id="sorteio-x" aria-label="Fechar">×</button>
+  <img class="mig" src="sorteio.webp" width="480" height="480" alt="Miguelito segurando um galão de água São Miguel Gás">
+  <h2 id="sorteio-t">Ganhe 1 galão de água!</h2>
+  <p>Vamos sortear <b>1 galão de 20 L por semana!</b></p>
+  <div class="num">Cada galão comprado vale 1 número da sorte. Quanto mais galões, mais chances de ganhar!</div>
+  <p><b>Só vale para pedidos feitos aqui nesta página.</b></p>
+  <p class="peq" id="sorteio-d"></p>
+  <button type="button" class="env" id="sorteio-ok">Pedir minha água!</button>
+ </div>
+</div>
 <script>
 var NUM='5586981676875';
 var PRECO={entrega:10,balcao:9};
@@ -189,6 +213,18 @@ $('f').addEventListener('submit',function(e){
     '\n*Pagamento:* '+pag+(g('obs')?'\n*Obs.:* '+g('obs'):'');
   location.href='https://wa.me/'+NUM+'?text='+encodeURIComponent(t);
 });
+/* aviso do sorteio: aparece toda vez que a pagina abre e some sozinho depois de 16/01/2027 */
+(function(){
+  var h=new Date(),p=$('sorteio');
+  if(h>=new Date(2027,0,17))return;
+  $('sorteio-d').innerHTML=h<new Date(2026,11,28)?'Peça ainda esta semana e <b>já entre no primeiro sorteio!</b>':'Peça sua água e <b>participe!</b>';
+  function fecha(){p.hidden=true;document.body.style.overflow=''}
+  p.hidden=false;document.body.style.overflow='hidden';
+  $('sorteio-ok').focus({preventScroll:true});
+  $('sorteio-ok').addEventListener('click',fecha);$('sorteio-x').addEventListener('click',fecha);
+  p.addEventListener('click',function(e){if(e.target===p)fecha()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')fecha()});
+})();
 </script>
 </body>
 </html>

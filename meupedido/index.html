@@ -162,7 +162,7 @@
   <img class="mig" src="sorteio.webp" width="480" height="480" alt="Miguelito segurando um galão de água São Miguel Gás">
   <h2 id="sorteio-t">Ganhe 1 galão de água!</h2>
   <p>Vamos sortear <b>1 galão de 20 L por semana!</b></p>
-  <div class="num">Cada galão comprado vale 1 número da sorte. Quanto mais galões, mais chances de ganhar!</div>
+  <div class="num">Cada galão comprado é 1 chance de ganhar. Quanto mais galões, mais chances!</div>
   <p><b>Só vale para pedidos feitos aqui nesta página.</b></p>
   <p class="peq" id="sorteio-d"></p>
   <button type="button" class="env" id="sorteio-ok">Pedir minha água!</button>
@@ -213,7 +213,7 @@ $('f').addEventListener('submit',function(e){
     '\n\n*Nome:* '+g('nome')+'\n*Entrega:* '+ent+
     (balcao?'':'\n*Endereco:* '+g('rua')+', '+g('num')+'\n*Bairro:* '+g('bairro')+'\n*Referencia:* '+g('ref'))+
     '\n*Pagamento:* '+pag+(g('obs')?'\n*Obs.:* '+g('obs'):'');
-  if(new Date()<new Date(2027,0,17))t+='\n\n*Sorteio:* '+(q.agua===1?'1 galao = 1 numero da sorte':q.agua+' galoes = '+q.agua+' numeros da sorte');
+  if(new Date()<new Date(2027,0,17))t+='\n\n*Sorteio:* '+(q.agua===1?'1 galao = 1 chance de ganhar':q.agua+' galoes = '+q.agua+' chances de ganhar');
   location.href='https://wa.me/'+NUM+'?text='+encodeURIComponent(t);
 });
 /* aviso do sorteio: aparece toda vez que a pagina abre e some sozinho depois de 16/01/2027 */

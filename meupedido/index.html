@@ -213,7 +213,7 @@ $('f').addEventListener('submit',function(e){
     '\n\n*Nome:* '+g('nome')+'\n*Entrega:* '+ent+
     (balcao?'':'\n*Endereco:* '+g('rua')+', '+g('num')+'\n*Bairro:* '+g('bairro')+'\n*Referencia:* '+g('ref'))+
     '\n*Pagamento:* '+pag+(g('obs')?'\n*Obs.:* '+g('obs'):'');
-  if(new Date()<new Date(2027,0,17))t+='\n\n*Sorteio:* '+(q.agua===1?'comprei 1 galao, meu nome entra 1 vez':'comprei '+q.agua+' galoes, meu nome entra '+q.agua+' vezes');
+  if(new Date()<new Date(2027,0,17))t+='\n\n*Sorteio:* '+(q.agua===1?'comprei 1 galao, meu nome entra 1 vez na lista do sorteio':'comprei '+q.agua+' galoes, meu nome entra '+q.agua+' vezes na lista do sorteio');
   location.href='https://wa.me/'+NUM+'?text='+encodeURIComponent(t);
 });
 /* aviso do sorteio: aparece toda vez que a pagina abre e some sozinho depois de 16/01/2027 */

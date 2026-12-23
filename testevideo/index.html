@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b224c">
+<title>Como comprar gás pelo app – São Miguel Gás</title>
+<meta name="description" content="Veja no vídeo como comprar seu gás pelo app da Ultragaz.">
+<meta property="og:title" content="Como comprar gás pelo app – São Miguel Gás">
+<meta property="og:description" content="Veja no vídeo como comprar seu gás pelo app da Ultragaz.">
+<meta property="og:image" content="https://saomiguelgas.com.br/comocomprar/capa.jpg">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body,button{font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,Arial,sans-serif}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(8,60,160,.25),rgba(10,70,175,.8)),url(/comocomprar/fundo.jpg) center/cover no-repeat #0b224c}
+  button{border:0;color:#fff;cursor:pointer;touch-action:manipulation}
+  [hidden]{display:none!important}
+  .v{position:relative;flex:1;min-height:0;margin:calc(4px + env(safe-area-inset-top)) 4px 6px;container-type:size}
+  video{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;background:url(/comocomprar/capa.jpg) center/contain no-repeat}
+  @supports (width:1cqw){video{width:min(100cqw,56.25cqh);height:min(100cqh,177.78cqw);border-radius:20px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 14px 40px rgba(3,15,40,.45)}}
+  /* vidro */
+  #ctl button,#play,#carga{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -1px 1px rgba(255,255,255,.15),0 8px 26px rgba(3,15,40,.28)}
+  #play,#carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:40px}
+  #ctl button,#play,#carga{background-color:rgba(8,50,130,.66);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);text-shadow:0 1px 3px rgba(3,15,40,.6)}
+  #play{padding:18px 26px;font-size:21px;font-weight:700}
+  #carga{top:72%;padding:12px 20px;font-size:18px;font-weight:600;pointer-events:none}
+  #ctl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,56.25vh,350px);display:flex;align-items:center;justify-content:space-evenly;pointer-events:none;transition:opacity .2s,visibility .2s}
+  @supports (width:1cqw){#ctl{width:min(100cqw,56.25cqh,350px)}}
+  #ctl.some{opacity:0;visibility:hidden}
+  #ctl button{pointer-events:auto;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:62px;padding:0;border-radius:50%;font-size:12px;font-weight:600;line-height:1.05;text-shadow:0 1px 3px rgba(3,15,40,.7);transition:transform .15s}
+  #ctl b{font-size:21px;font-weight:700}
+  #ctl #pausa{width:80px;height:80px}
+  #ctl svg{width:42px;height:42px;fill:#fff;filter:drop-shadow(0 1px 3px rgba(3,15,40,.6))}
+  #ctl button:active,#play:active,a:active{filter:brightness(1.2)}
+  #ctl button:active{transform:scale(.95)}
+  a{flex:none;display:block;width:calc(100% - 16px);max-width:440px;margin:0 auto calc(6px + env(safe-area-inset-bottom));padding:11px 12px;border-radius:26px;font-size:18px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(38,150,118,.92),rgba(20,112,88,.92));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 6px 18px rgba(3,15,40,.3)}
+</style>
+</head>
+<body>
+<div class="v">
+  <video id="v" poster="/comocomprar/capa.jpg" playsinline preload="metadata"></video>
+  <div id="ctl">
+    <button id="volta" type="button" aria-label="Voltar 5 segundos"><b>&#8722;5</b>seg</button>
+    <button id="pausa" type="button" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ic" d=""/></svg></button>
+    <button id="vai" type="button" aria-label="Avançar 5 segundos"><b>+5</b>seg</button>
+  </div>
+  <div id="carga" hidden>Carregando...</div>
+  <button id="play" type="button" hidden>&#9654;&#xFE0E; Assistir ao vídeo</button>
+</div>
+<a id="app" href="/fazermeupedido/" target="_blank">Abrir o app da Ultragaz</a>
+<script>
+(function(){
+  function $(i){return document.getElementById(i);}
+  var v=$('v'),b=$('play'),carga=$('carga'),LEVE='/comocomprar/video-leve.mp4',MEDIO='/comocomprar/video-medio.mp4';
+  /* comeca no leve; so usa o medio com internet boa confirmada ou no computador */
+  var c=navigator.connection,cel=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+  var boa=c?(!c.saveData&&c.effectiveType==='4g'&&c.downlink>=3):!cel;
+  var atual=boa?MEDIO:LEVE,alvo=null,quer=false,espera=0,falhas=0;
+  function pos(){return alvo!==null?alvo:v.currentTime;}
+  /* botoes dentro do video: somem sozinhos tocando, um toque no video mostra de novo */
+  var ctl=$('ctl'),some=0,PLAY='M7 4.2v15.6c0 .9 1 1.5 1.8 1l12-7.8a1.2 1.2 0 0 0 0-2l-12-7.8c-.8-.5-1.800.1-1.8 1z',PAUSE='M7 4h2.600a1.200 1.200 0 0 1 1.200 1.200v13.600a1.200 1.200 0 0 1-1.200 1.200H7a1.200 1.200 0 0 1-1.200-1.200V5.200A1.200 1.200 0 0 1 7 4zm7.400 0H17a1.200 1.200 0 0 1 1.200 1.200v13.600A1.200 1.200 0 0 1 17 20h-2.600a1.200 1.200 0 0 1-1.200-1.200V5.200A1.200 1.200 0 0 1 14.400 4z';
+  function icone(){var p=!v.paused;$('ic').setAttribute('d',p?PAUSE:PLAY);$('pausa').setAttribute('aria-label',p?'Pausar':'Tocar');}
+  function botoes(){clearTimeout(some);ctl.classList.toggle('some',!b.hidden);if(b.hidden&&!v.paused)some=setTimeout(function(){if(!v.paused)ctl.classList.add('some');},3000);}
+  function toca(){quer=true;b.hidden=true;var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;quer=false;b.hidden=false;carga.hidden=true;clearTimeout(espera);botoes();});}
+  function vaiPara(t){t=Math.max(0,Math.min(t,(v.duration||93)-.1));if(v.readyState>0)v.currentTime=t;else alvo=t;}
+  function abre(arq,t){atual=arq;alvo=t||null;v.src=arq;v.load();if(quer)toca();}
+  function travou(){
+    if(!quer)return;carga.hidden=false;clearTimeout(espera);
+    espera=setTimeout(function(){if(quer&&atual===MEDIO&&v.readyState<3)abre(LEVE,pos());},2500);
+  }
+  function andou(){carga.hidden=true;clearTimeout(espera);}
+  v.addEventListener('loadedmetadata',function(){if(alvo!==null){v.currentTime=alvo;alvo=null;}});
+  v.addEventListener('waiting',travou);
+  v.addEventListener('playing',function(){andou();falhas=0;});
+  v.addEventListener('play',function(){b.hidden=true;icone();botoes();});
+  v.addEventListener('pause',function(){icone();botoes();});
+  v.addEventListener('ended',function(){quer=false;andou();b.hidden=false;botoes();});
+  /* internet caiu: tenta de novo do mesmo ponto */
+  v.addEventListener('error',function(){
+    var t=pos();
+    if(falhas++<5){if(quer)carga.hidden=false;setTimeout(function(){abre(LEVE,t);},1500*falhas);}
+    else{falhas=0;quer=false;andou();alvo=t;b.hidden=false;botoes();}
+  });
+  function alterna(){
+    if(quer&&!v.paused){quer=false;v.pause();andou();return;}
+    if(v.error){quer=true;abre(LEVE,pos());return;}
+    toca();if(v.readyState<3)travou();
+  }
+  b.addEventListener('click',alterna);$('pausa').addEventListener('click',alterna);
+  v.addEventListener('click',function(){if(!v.paused&&!ctl.classList.contains('some')){clearTimeout(some);ctl.classList.add('some');}else botoes();});
+  v.addEventListener('mousemove',function(e){if(e.movementX||e.movementY)if(!cel)botoes();});
+  $('volta').addEventListener('click',function(){vaiPara(pos()-5);botoes();});
+  $('vai').addEventListener('click',function(){vaiPara(pos()+5);botoes();});
+  /* janelinha (PiP): o video encolhe e o nosso link abre em outra aba, para a pagina do video nao fechar */
+  function janelinha(){
+    if(v.readyState<1)return null;
+    try{
+      if(document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture')return Promise.resolve();
+      if(document.pictureInPictureEnabled&&v.requestPictureInPicture)return v.requestPictureInPicture();
+      if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){v.webkitSetPresentationMode('picture-in-picture');return new Promise(function(r){setTimeout(r,350);});}
+    }catch(e){}
+    return null;
+  }
+  $('app').addEventListener('click',function(e){
+    if(v.paused&&v.currentTime===0)toca();
+    var p=janelinha(),url=this.href,foi=false;
+    if(!p)return; /* sem janelinha neste celular: o link abre normal */
+    e.preventDefault();
+    function abreLink(){if(foi)return;foi=true;if(!window.open(url,'_blank'))location.href=url;}
+    p.then(abreLink,abreLink);setTimeout(abreLink,800);
+  });
+  /* botoes da janelinha, onde o celular deixar */
+  if('mediaSession' in navigator){
+    var ms=navigator.mediaSession,poe=function(n,f){try{ms.setActionHandler(n,f);}catch(e){}};
+    try{ms.metadata=new MediaMetadata({title:'Como comprar gás pelo app',artist:'São Miguel Gás',artwork:[{src:'/comocomprar/capa.jpg',type:'image/jpeg'}]});}catch(e){}
+    var menos=function(){vaiPara(pos()-5);},mais=function(){vaiPara(pos()+5);};
+    poe('play',function(){toca();});poe('pause',function(){quer=false;v.pause();andou();});
+    poe('seekbackward',menos);poe('seekforward',mais);
+    if(/android/i.test(navigator.userAgent)){poe('previoustrack',menos);poe('nexttrack',mais);}
+  }
+  icone();quer=true;abre(atual,0);travou(); /* tenta tocar com som; se o celular bloquear, aparece o botao */
+})();
+</script>
+</body>
+</html>

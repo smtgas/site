@@ -36,6 +36,9 @@
   #ctl button:active,#play:active,a:active{filter:brightness(1.2)}
   #ctl button:active{transform:scale(.95)}
   a{flex:none;display:block;width:calc(100% - 16px);max-width:440px;margin:0 auto calc(6px + env(safe-area-inset-bottom));padding:11px 12px;border-radius:26px;font-size:18px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(38,150,118,.92),rgba(20,112,88,.92));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 6px 18px rgba(3,15,40,.3)}
+  .dois{flex:none;display:flex;gap:8px;width:calc(100% - 16px);max-width:440px;margin:0 auto calc(6px + env(safe-area-inset-bottom))}
+  .dois a{flex:1 1 0;width:auto;margin:0}
+  #reg{flex:none;max-width:440px;width:calc(100% - 16px);margin:0 auto 6px;font-size:12px;line-height:1.35;text-align:left;max-height:84px;overflow:auto;background:rgba(3,15,40,.6);border-radius:10px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -49,7 +52,8 @@
   <div id="carga" hidden>Carregando...</div>
   <button id="play" type="button" hidden>&#9654;&#xFE0E; Assistir ao vídeo</button>
 </div>
-<a id="app" href="/fazermeupedido/" target="_blank">Abrir o app da Ultragaz</a>
+<div id="reg">Toque em um dos testes</div>
+<div class="dois"><a id="t1" href="/fazermeupedido/" target="_blank">Teste 1</a><a id="t2" href="/fazermeupedido/">Teste 2</a></div>
 <script>
 (function(){
   function $(i){return document.getElementById(i);}
@@ -94,22 +98,45 @@
   $('volta').addEventListener('click',function(){vaiPara(pos()-5);botoes();});
   $('vai').addEventListener('click',function(){vaiPara(pos()+5);botoes();});
   /* janelinha (PiP): o video encolhe e o nosso link abre em outra aba, para a pagina do video nao fechar */
+  var reg=$('reg'),t0=0;
+  function anota(x){if(!t0)return;reg.appendChild(document.createElement('br'));reg.appendChild(document.createTextNode(((Date.now()-t0)/1000).toFixed(1)+'s '+x));reg.scrollTop=9999;}
+  function comeca(n){t0=Date.now();var u=navigator.userAgent;reg.textContent='Teste '+n+' - '+(/android/i.test(u)?'Android':/iphone|ipad/i.test(u)||navigator.maxTouchPoints>1?'iPhone/iPad':'outro')+' '+((u.match(/(Chrome|CriOS|Version|SamsungBrowser|FBAV|Instagram)[\/ ][\d.]+/g)||[]).join(' '));}
+  function dentro(){return document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture';}
+  v.addEventListener('enterpictureinpicture',function(){anota('janelinha ABRIU');});
+  v.addEventListener('leavepictureinpicture',function(){anota('janelinha FECHOU');});
+  if(!('onenterpictureinpicture' in v))v.addEventListener('webkitpresentationmodechanged',function(){anota('modo '+v.webkitPresentationMode);});
+  document.addEventListener('visibilitychange',function(){anota(document.hidden?'saiu da pagina':'voltou para a pagina');});
+  window.addEventListener('pagehide',function(){anota('pagina descarregada');});
+  v.addEventListener('pause',function(){anota('video pausou');});
+  /* pede a janelinha e so continua quando ela estiver pronta e assentada */
   function janelinha(){
-    if(v.readyState<1)return null;
+    if(dentro())return Promise.resolve(true);
+    if(v.paused)toca();
+    var p;
     try{
-      if(document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture')return Promise.resolve();
-      if(document.pictureInPictureEnabled&&v.requestPictureInPicture)return v.requestPictureInPicture();
-      if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){v.webkitSetPresentationMode('picture-in-picture');return new Promise(function(r){setTimeout(r,350);});}
-    }catch(e){}
-    return null;
+      if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){v.webkitSetPresentationMode('picture-in-picture');p=Promise.resolve();}
+      else if(document.pictureInPictureEnabled&&v.requestPictureInPicture)p=v.requestPictureInPicture();
+      else{anota('sem suporte a janelinha');return Promise.resolve(false);}
+    }catch(e){anota('erro '+e.name);return Promise.resolve(false);}
+    return p.then(function(){return new Promise(function(ok){var n=0,i=setInterval(function(){n++;if(dentro()||n>25){clearInterval(i);setTimeout(function(){ok(dentro());},900);}},100);});},function(e){anota('recusou '+e.name);return false;});
   }
-  $('app').addEventListener('click',function(e){
-    if(v.paused&&v.currentTime===0)toca();
-    var p=janelinha(),url=this.href,foi=false;
-    if(!p)return; /* sem janelinha neste celular: o link abre normal */
-    e.preventDefault();
-    function abreLink(){if(foi)return;foi=true;if(!window.open(url,'_blank'))location.href=url;}
-    p.then(abreLink,abreLink);setTimeout(abreLink,800);
+  /* Teste 1: 1o toque encolhe, 2o toque abre o nosso link em outra aba */
+  var pronto=false;
+  $('t1').addEventListener('click',function(e){
+    if(pronto||dentro()){pronto=false;this.textContent='Teste 1';anota('abrindo o link em outra aba');return;}
+    e.preventDefault();comeca(1);var a=this;a.textContent='Abrindo...';
+    janelinha().then(function(){pronto=true;a.textContent='Toque de novo';});
+  });
+  /* Teste 2: um toque so; o endereco vira o do nosso link sem descarregar o video, e segue para o app */
+  $('t2').addEventListener('click',function(e){
+    e.preventDefault();comeca(2);
+    janelinha().then(function(){
+      var u=navigator.userAgent;
+      var d=/android/i.test(u)?'https://play.google.com/store/apps/details?id=com.grupoultra.ultragazbrasilgas':
+        (/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1))?'https://apps.apple.com/br/app/id1492200817':'';
+      anota('abrindo o app');
+      if(d){history.pushState(null,'','/fazermeupedido/');location.href=d;}else window.open('/fazermeupedido/','_blank');
+    });
   });
   /* botoes da janelinha, onde o celular deixar */
   if('mediaSession' in navigator){

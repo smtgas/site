@@ -52,7 +52,7 @@
 <script>
 (function(){
   function $(i){return document.getElementById(i);}
-  var v=$('v'),b=$('play'),carga=$('carga'),LEVE='/comocomprar/video-720.mp4',MEDIO='/comocomprar/video-1080.mp4';
+  var v=$('v'),b=$('play'),carga=$('carga'),LEVE='/comocomprar/tutorial2-720.mp4',MEDIO='/comocomprar/tutorial2-720.mp4';
   /* comeca no 720p leve; so usa o 1080p com internet boa confirmada ou no computador */
   var c=navigator.connection,cel=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
   var boa=c?(!c.saveData&&c.effectiveType==='4g'&&c.downlink>=3):!cel;

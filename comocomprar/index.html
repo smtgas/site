@@ -48,12 +48,12 @@
   <div id="carga" hidden>Carregando...</div>
   <button id="play" type="button" hidden>&#9654;&#xFE0E; Assistir ao vídeo</button>
 </div>
-<a href="/fazermeupedido/">Abrir o app da Ultragaz</a>
+<a id="app" href="/fazermeupedido/">Abrir o app da Ultragaz</a>
 <script>
 (function(){
   function $(i){return document.getElementById(i);}
-  var v=$('v'),b=$('play'),carga=$('carga'),LEVE='video-leve.mp4',MEDIO='video-medio.mp4';
-  /* comeca no leve; so usa o medio com internet boa confirmada ou no computador */
+  var v=$('v'),b=$('play'),carga=$('carga'),LEVE='/comocomprar/video-720.mp4',MEDIO='/comocomprar/video-1080.mp4';
+  /* comeca no 720p leve; so usa o 1080p com internet boa confirmada ou no computador */
   var c=navigator.connection,cel=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
   var boa=c?(!c.saveData&&c.effectiveType==='4g'&&c.downlink>=3):!cel;
   var atual=boa?MEDIO:LEVE,alvo=null,quer=false,espera=0,falhas=0;
@@ -92,6 +92,44 @@
   v.addEventListener('mousemove',function(e){if(e.movementX||e.movementY)if(!cel)botoes();});
   $('volta').addEventListener('click',function(){vaiPara(pos()-5);botoes();});
   $('vai').addEventListener('click',function(){vaiPara(pos()+5);botoes();});
+  /* janelinha (PiP), jeito do "Teste 2" aprovado pelo dono em 23/12/2026: o video encolhe, o endereco vira o do
+     nosso link sem recarregar (recarregar fecharia o video) e segue para o app.
+     Se mudar os destinos em /fazermeupedido, mude aqui tambem. */
+  function dentro(){return document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture';}
+  function janelinha(){
+    if(dentro())return Promise.resolve(true);
+    var p;
+    try{
+      if(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){if(v.paused)toca();v.webkitSetPresentationMode('picture-in-picture');p=Promise.resolve();}
+      else if(document.pictureInPictureEnabled&&v.requestPictureInPicture){if(v.paused)toca();p=v.requestPictureInPicture();}
+      else return Promise.resolve(false);
+    }catch(e){return Promise.resolve(false);}
+    return p.then(function(){return new Promise(function(ok){var n=0,i=setInterval(function(){n++;if(dentro()||n>15){clearInterval(i);setTimeout(function(){ok(dentro());},900);}},100);});},function(){return false;});
+  }
+  var indo=false,aqui=location.href;
+  $('app').addEventListener('click',function(e){
+    e.preventDefault();if(indo)return;indo=true;
+    var a=this,txt=a.textContent,link=a.href;a.textContent='Abrindo...';
+    janelinha().then(function(ok){
+      indo=false;a.textContent=txt;
+      if(!ok){location.href=link;return;} /* celular sem janelinha: abre o nosso link normal */
+      var u=navigator.userAgent;
+      var d=/android/i.test(u)?'https://play.google.com/store/apps/details?id=com.grupoultra.ultragazbrasilgas':
+        (/iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1))?'https://apps.apple.com/br/app/id1492200817':'';
+      if(d){history.replaceState(null,'',link);location.href=d;}
+      else if(!window.open(link,'_blank'))location.href=link;
+    });
+  });
+  /* voltou da loja: o endereco volta a ser o do video */
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&location.href!==aqui)history.replaceState(null,'',aqui);});
+  if('mediaSession' in navigator){
+    var ms=navigator.mediaSession,poe=function(n,f){try{ms.setActionHandler(n,f);}catch(e){}};
+    try{ms.metadata=new MediaMetadata({title:'Como comprar gás pelo app',artist:'São Miguel Gás',artwork:[{src:'/comocomprar/capa.jpg',type:'image/jpeg'}]});}catch(e){}
+    var menos=function(){vaiPara(pos()-5);},mais=function(){vaiPara(pos()+5);};
+    poe('play',function(){toca();});poe('pause',function(){quer=false;v.pause();andou();});
+    poe('seekbackward',menos);poe('seekforward',mais);
+    if(/android/i.test(navigator.userAgent)){poe('previoustrack',menos);poe('nexttrack',mais);}
+  }
   icone();quer=true;abre(atual,0);travou(); /* tenta tocar com som; se o celular bloquear, aparece o botao */
 })();
 </script>

@@ -12,21 +12,30 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
-  body,button{font-family:-apple-system,"Segoe UI",Roboto,system-ui,Arial,sans-serif}
-  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#0b224c;color:#fff;text-align:center}
+  body,button{font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,Arial,sans-serif}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(8,60,160,.25),rgba(10,70,175,.8)),url(fundo.jpg) center/cover no-repeat #0b224c}
   button{border:0;color:#fff;cursor:pointer;touch-action:manipulation}
   [hidden]{display:none!important}
-  .v{position:relative;flex:1;min-height:0}
-  video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-  #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 26px;border-radius:40px;background:#1f8a6e;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:0 6px 30px rgba(0,0,0,.5)}
-  #carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:30px;background:rgba(3,15,40,.8);font-size:18px;font-weight:600;white-space:nowrap;pointer-events:none}
-  .c{flex:none;width:100%;max-width:464px;margin:0 auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
-  .t{display:flex;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}
-  #barra{flex:1;min-width:0;height:28px;margin:0;accent-color:#3ddc97}
-  .b{display:flex;gap:8px;margin:2px 0 8px}
-  .b button{flex:1;height:50px;border-radius:16px;background:#1b4486;font-size:17px;font-weight:700}
-  .b button:active{background:#2a5fb5}
-  a{display:block;padding:13px 12px;border-radius:16px;font-size:18px;font-weight:700;color:#fff;text-decoration:none;background:#1f8a6e}
+  .v{position:relative;flex:1;min-height:0;margin:calc(10px + env(safe-area-inset-top)) 12px 10px;container-type:size}
+  video{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain}
+  @supports (width:1cqw){video{width:min(100cqw,56.25cqh);height:min(100cqh,177.78cqw);border-radius:26px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 14px 40px rgba(3,15,40,.45)}}
+  /* vidro */
+  .vidro,.b button,#play,#carga{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -1px 1px rgba(255,255,255,.15),0 8px 26px rgba(3,15,40,.28)}
+  #play,#carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:40px;background-color:rgba(8,50,130,.66);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);text-shadow:0 1px 3px rgba(3,15,40,.6)}
+  #play{padding:18px 26px;font-size:21px;font-weight:700}
+  #carga{padding:12px 20px;font-size:18px;font-weight:600;pointer-events:none}
+  .c{flex:none;width:calc(100% - 24px);max-width:440px;margin:0 auto calc(12px + env(safe-area-inset-bottom));padding:8px 12px 12px;border-radius:30px}
+  .t{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(3,15,40,.5)}
+  #barra{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:32px;margin:0;background:none;cursor:pointer}
+  #barra::-webkit-slider-runnable-track{height:7px;border-radius:7px;background:linear-gradient(#fff,#fff) 0/var(--p,0%) 100% no-repeat rgba(255,255,255,.32)}
+  #barra::-moz-range-track{height:7px;border-radius:7px;background:linear-gradient(#fff,#fff) 0/var(--p,0%) 100% no-repeat rgba(255,255,255,.32)}
+  #barra::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8.5px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(3,15,40,.45)}
+  #barra::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(3,15,40,.45)}
+  .b{display:flex;gap:8px;margin:2px 0 10px}
+  .b button{flex:1;height:50px;border-radius:25px;font-size:17px;font-weight:700;text-shadow:0 1px 2px rgba(3,15,40,.5);transition:transform .15s}
+  .b button:active,#play:active,a:active{filter:brightness(1.2)}
+  .b button:active{transform:scale(.95)}
+  a{display:block;padding:14px 12px;border-radius:26px;font-size:18px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(38,150,118,.92),rgba(20,112,88,.92));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 6px 18px rgba(3,15,40,.3)}
 </style>
 </head>
 <body>
@@ -35,7 +44,7 @@
   <div id="carga" hidden>Carregando...</div>
   <button id="play" type="button" hidden>&#9654;&#xFE0E; Assistir ao vídeo</button>
 </div>
-<div class="c">
+<div class="c vidro">
   <div class="t"><span id="agora">0:00</span><input id="barra" type="range" min="0" max="93" step="0.1" value="0" aria-label="Posição do vídeo"><span id="total">1:33</span></div>
   <div class="b">
     <button id="volta" type="button" aria-label="Voltar 5 segundos">&#8722;5 seg</button>
@@ -54,7 +63,7 @@
   var atual=boa?MEDIO:LEVE,alvo=null,quer=false,espera=0,falhas=0,arrasta=false;
   function hora(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
   function pos(){return alvo!==null?alvo:v.currentTime;}
-  function mostra(){if(!arrasta)barra.value=pos();$('agora').textContent=hora(arrasta?barra.value:pos());}
+  function mostra(){if(!arrasta)barra.value=pos();barra.style.setProperty('--p',barra.value/barra.max*100+'%');$('agora').textContent=hora(arrasta?barra.value:pos());}
   function toca(){quer=true;b.hidden=true;var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;quer=false;b.hidden=false;carga.hidden=true;clearTimeout(espera);});}
   function vaiPara(t){t=Math.max(0,Math.min(t,(v.duration||93)-.1));if(v.readyState>0)v.currentTime=t;else alvo=t;mostra();}
   function abre(arq,t){atual=arq;alvo=t||null;v.src=arq;v.load();if(quer)toca();}

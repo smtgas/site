@@ -12,28 +12,81 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
-  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#0b224c;font-family:-apple-system,"Segoe UI",Roboto,system-ui,Arial,sans-serif;text-align:center}
+  body,button{font-family:-apple-system,"Segoe UI",Roboto,system-ui,Arial,sans-serif}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#0b224c;color:#fff;text-align:center}
+  button{border:0;color:#fff;cursor:pointer;touch-action:manipulation}
+  [hidden]{display:none!important}
   .v{position:relative;flex:1;min-height:0}
   video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-  #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 26px;border:0;border-radius:40px;background:#1f8a6e;color:#fff;font:700 22px/1.2 inherit;font-family:inherit;white-space:nowrap;box-shadow:0 6px 30px rgba(0,0,0,.5);cursor:pointer}
-  #play[hidden]{display:none}
-  a{flex:none;display:block;width:calc(100% - 24px);max-width:440px;margin:10px auto calc(10px + env(safe-area-inset-bottom));padding:15px 12px;border-radius:18px;font-size:19px;font-weight:700;color:#fff;text-decoration:none;background:#1f8a6e}
+  #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 26px;border-radius:40px;background:#1f8a6e;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+  #carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:30px;background:rgba(3,15,40,.8);font-size:18px;font-weight:600;white-space:nowrap;pointer-events:none}
+  .c{flex:none;width:100%;max-width:464px;margin:0 auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom))}
+  .t{display:flex;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}
+  #barra{flex:1;min-width:0;height:28px;margin:0;accent-color:#3ddc97}
+  .b{display:flex;gap:8px;margin:2px 0 8px}
+  .b button{flex:1;height:50px;border-radius:16px;background:#1b4486;font-size:17px;font-weight:700}
+  .b button:active{background:#2a5fb5}
+  a{display:block;padding:13px 12px;border-radius:16px;font-size:18px;font-weight:700;color:#fff;text-decoration:none;background:#1f8a6e}
 </style>
 </head>
 <body>
 <div class="v">
-  <video id="v" src="tutorial.mp4" poster="capa.jpg" controls playsinline preload="metadata"></video>
-  <button id="play" type="button">&#9654;&#xFE0E; Assistir ao vídeo</button>
+  <video id="v" poster="capa.jpg" playsinline preload="metadata"></video>
+  <div id="carga" hidden>Carregando...</div>
+  <button id="play" type="button" hidden>&#9654;&#xFE0E; Assistir ao vídeo</button>
 </div>
-<a href="/fazermeupedido/">Abrir o app da Ultragaz</a>
+<div class="c">
+  <div class="t"><span id="agora">0:00</span><input id="barra" type="range" min="0" max="93" step="0.1" value="0" aria-label="Posição do vídeo"><span id="total">1:33</span></div>
+  <div class="b">
+    <button id="volta" type="button" aria-label="Voltar 5 segundos">&#8722;5 seg</button>
+    <button id="pausa" type="button">Tocar</button>
+    <button id="vai" type="button" aria-label="Avançar 5 segundos">+5 seg</button>
+  </div>
+  <a href="/fazermeupedido/">Abrir o app da Ultragaz</a>
+</div>
 <script>
 (function(){
-  var v=document.getElementById('v'),b=document.getElementById('play');
-  function toca(){var p=v.play();if(p&&p.catch)p.catch(function(){b.hidden=false;});}
-  v.addEventListener('play',function(){b.hidden=true;});
-  v.addEventListener('ended',function(){b.hidden=false;});
-  b.addEventListener('click',toca);
-  toca(); /* com som; se o celular bloquear, fica o botao */
+  function $(i){return document.getElementById(i);}
+  var v=$('v'),b=$('play'),carga=$('carga'),barra=$('barra'),LEVE='video-leve.mp4',MEDIO='video-medio.mp4';
+  /* comeca no leve; so usa o medio com internet boa confirmada ou no computador */
+  var c=navigator.connection,cel=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+  var boa=c?(!c.saveData&&c.effectiveType==='4g'&&c.downlink>=3):!cel;
+  var atual=boa?MEDIO:LEVE,alvo=null,quer=false,espera=0,falhas=0,arrasta=false;
+  function hora(s){s=Math.floor(s||0);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+  function pos(){return alvo!==null?alvo:v.currentTime;}
+  function mostra(){if(!arrasta)barra.value=pos();$('agora').textContent=hora(arrasta?barra.value:pos());}
+  function toca(){quer=true;b.hidden=true;var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='AbortError')return;quer=false;b.hidden=false;carga.hidden=true;clearTimeout(espera);});}
+  function vaiPara(t){t=Math.max(0,Math.min(t,(v.duration||93)-.1));if(v.readyState>0)v.currentTime=t;else alvo=t;mostra();}
+  function abre(arq,t){atual=arq;alvo=t||null;v.src=arq;v.load();if(quer)toca();}
+  function travou(){
+    if(!quer)return;carga.hidden=false;clearTimeout(espera);
+    espera=setTimeout(function(){if(quer&&atual===MEDIO&&v.readyState<3)abre(LEVE,pos());},2500);
+  }
+  function andou(){carga.hidden=true;clearTimeout(espera);}
+  v.addEventListener('loadedmetadata',function(){barra.max=v.duration;$('total').textContent=hora(v.duration);if(alvo!==null){v.currentTime=alvo;alvo=null;}});
+  v.addEventListener('waiting',travou);
+  v.addEventListener('playing',function(){andou();falhas=0;});
+  v.addEventListener('timeupdate',function(){if(alvo===null)mostra();});
+  v.addEventListener('play',function(){b.hidden=true;$('pausa').textContent='Pausar';});
+  v.addEventListener('pause',function(){$('pausa').textContent='Tocar';});
+  v.addEventListener('ended',function(){quer=false;andou();b.hidden=false;});
+  /* internet caiu: tenta de novo do mesmo ponto */
+  v.addEventListener('error',function(){
+    var t=pos();
+    if(falhas++<5){if(quer)carga.hidden=false;setTimeout(function(){abre(LEVE,t);},1500*falhas);}
+    else{falhas=0;quer=false;andou();alvo=t;b.hidden=false;}
+  });
+  function alterna(){
+    if(quer&&!v.paused){quer=false;v.pause();andou();return;}
+    if(v.error){quer=true;abre(LEVE,pos());return;}
+    toca();if(v.readyState<3)travou();
+  }
+  b.addEventListener('click',alterna);$('pausa').addEventListener('click',alterna);v.addEventListener('click',alterna);
+  $('volta').addEventListener('click',function(){vaiPara(pos()-5);});
+  $('vai').addEventListener('click',function(){vaiPara(pos()+5);});
+  barra.addEventListener('input',function(){arrasta=true;mostra();});
+  barra.addEventListener('change',function(){arrasta=false;vaiPara(+barra.value);});
+  quer=true;abre(atual,0);travou(); /* tenta tocar com som; se o celular bloquear, aparece o botao */
 })();
 </script>
 </body>
